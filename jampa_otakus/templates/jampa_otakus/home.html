@@ -1,0 +1,167 @@
+{% extends 'jampa_otakus/base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="relative bg-gradient-to-r from-yellow-800 to-yellow-600 rounded-2xl p-8 md:p-16 text-center shadow-2xl mb-12 overflow-hidden">
+    <div class="relative z-10 max-w-2xl mx-auto">
+        <h1 class="text-4xl md:text-6xl font-extrabold text-white mb-4 tracking-tight">
+           <span class="text-red-700"> Bem-vindo ao</span> <span class="text-red-800">Jampa Otakus!</span>
+        </h1>
+        <p class="text-red-700 text-lg md:text-xl mb-8">
+            O ponto de encontro definitivo para cosplayers e fãs da cultura geek em João Pessoa.
+        </p>
+        
+        <button id="btn-musica" class="bg-red-600 hover:bg-yellow-300 text-gray-900 text-lg font-black px-8 py-4 rounded-full shadow-lg transform hover:scale-105 transition flex items-center justify-content-center mx-auto space-x-3 cursor-pointer">
+            <i id="icone-player" class="fas fa-play"></i>
+            <span id="texto-player">Dar Play na Playlist Otaku</span>
+        </button>
+        <p id="status-musica" class="text-xs text-purple-300 mt-2 italic hidden">Tocando música 1 de 5</p>
+    </div>
+    <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-purple-600 rounded-full blur-3xl opacity-50"></div>
+</section>
+
+<section class="mb-12">
+    <h2 class="text-2xl font-bold text-red-800 mb-6 border-b border-gray-700 pb-2 flex items-center gap-2">
+        <i class="fas fa-shopping-bag"></i> Nossos Produtos
+    </h2>
+    
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+        {% for cat in categorias %}
+        <a href="{% url 'loja:categoria_produtos' cat.slug %}" class="bg-gray-800 border border-gray-700 p-6 rounded-xl text-center font-bold text-lg hover:border-purple-500 hover:bg-purple-950/40 hover:text-purple-300 transition shadow-md flex flex-col items-center justify-center gap-3 group">
+            <div class="w-12 h-12 bg-purple-900/50 rounded-full flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition">
+                {% if "Camisa" in cat.nome %} <i class="fas fa-tshirt"></i>
+                {% elif "Action" in cat.nome %} <i class="fas fa-user-ninja"></i>
+                {% elif "Caneca" in cat.nome %} <i class="fas fa-mug-hot"></i>
+                {% elif "Lente" in cat.nome %} <i class="fas fa-eye"></i>
+                {% else %} <i class="fas fa-box-open"></i> {% endif %}
+            </div>
+            {{ cat.nome }}
+        </a>
+        {% empty %}
+        <p class="text-red-800 col-span-full text-center">Nenhuma categoria cadastrada no painel admin ainda.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="grid md:grid-cols-2 gap-8 bg-gray-800/50 p-8 rounded-2xl border border-gray-800">
+    <div>
+        <h2 class="text-2xl font-bold text-red-800 mb-4">Sobre a Jampa Otakus</h2>
+        <p class="text-red-700 leading-relaxed mb-6">
+            Nascemos da paixão pelo universo anime, mangá e pela arte do cosplay. Nosso objetivo é trazer os melhores acessórios, lentes confortáveis e produtos personalizados para a comunidade de João Pessoa e região, sempre prezando pela criatividade e pela felicidade de ser quem você quer ser!
+        </p>
+        
+        <button id="btn-curtir" class="bg-gray-700 hover:bg-red-600/20 hover:text-red-400 px-5 py-2.5 rounded-lg font-bold transition flex items-center gap-2 border border-gray-600 cursor-pointer">
+            <i id="icone-coracao" class="far fa-heart"></i> 
+            <span id="texto-curtir">Curtir a Loja</span> 
+            <span id="contador-curtidas" class="bg-gray-800 px-2 py-0.5 rounded text-xs">124</span>
+        </button>
+    </div>
+    
+    <div class="flex flex-col justify-center items-start md:items-end gap-4">
+        <h3 class="text-xl font-bold text-red-700">Fale com a gente!</h3>
+        <div class="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
+            <a href="https://instagram.com" target="_blank" class="bg-gradient-to-r from-pink-600 to-purple-600 text-white px-6 py-3 rounded-xl font-bold hover:opacity-90 transition shadow-lg flex items-center justify-center gap-2">
+                <i class="fab fa-instagram text-xl"></i> @jampa_otakus
+            </a>
+            <a href="https://wa.me/5583999999999" target="_blank" class="bg-green-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-green-500 transition shadow-lg flex items-center justify-center gap-2">
+                <i class="fab fa-whatsapp text-xl"></i> WhatsApp
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // --- SISTEMA DO PLAYER DE MÚSICA ---
+    const playlist = [
+        "{% static 'musica/musica1.mp3' %}",
+        "{% static 'musica/musica2.mp3' %}",
+        "{% static 'musica/musica3.mp3' %}",
+        "{% static 'musica/musica4.mp3' %}",
+        "{% static 'musica/musica5.mp3' %}"
+    ];
+    
+    let indiceAtual = 0;
+    const audio = new Audio();
+    const btnPlay = document.getElementById('btn-musica');
+    const iconePlayer = document.getElementById('icone-player');
+    const textoPlayer = document.getElementById('texto-player');
+    const statusMusica = document.getElementById('status-musica');
+
+    function tocarMusica() {
+        audio.src = playlist[indiceAtual];
+        audio.play().then(() => {
+            iconePlayer.className = "fas fa-pause";
+            textoPlayer.innerText = "Pausar Playlist";
+            statusMusica.innerText = `Tocando música ${indiceAtual + 1} de 5`;
+            statusMusica.classList.remove('hidden');
+        }).catch(err => {
+            console.log("Adicione os arquivos mp3 na pasta static para tocar.");
+            alert("Música não encontrada! Certifique-se de colocar os arquivos na pasta static.");
+        });
+    }
+
+    btnPlay.addEventListener('click', () => {
+        if (audio.paused) {
+            if (!audio.src) {
+                tocarMusica();
+            } else {
+                audio.play();
+                iconePlayer.className = "fas fa-pause";
+                textoPlayer.innerText = "Pausar Playlist";
+            }
+        } else {
+            audio.pause();
+            iconePlayer.className = "fas fa-play";
+            textoPlayer.innerText = "Retomar Playlist";
+        }
+    });
+
+    // Avança de música automaticamente ao terminar
+    audio.addEventListener('ended', () => {
+        indiceAtual = (indiceAtual + 1) % playlist.length;
+        tocarMusica();
+    });
+
+    // --- SISTEMA DE CURTIDAS LOCAL ---
+    const btnCurtir = document.getElementById('btn-curtir');
+    const iconeCoracao = document.getElementById('icone-coracao');
+    const textoCurtir = document.getElementById('texto-curtir');
+    const contador = document.getElementById('contador-curtidas');
+    
+    let curtido = localStorage.getItem('lojaCurtida') === 'true';
+    let totalCurtidas = parseInt(contador.innerText);
+
+    if (curtido) {
+        atualizarBotaoCurtir(true);
+        contador.innerText = totalCurtidas + 1;
+    }
+
+    btnCurtir.addEventListener('click', () => {
+        curtido = !curtido;
+        localStorage.setItem('lojaCurtida', curtido);
+        
+        if (curtido) {
+            totalCurtidas++;
+            atualizarBotaoCurtir(true);
+        } else {
+            totalCurtidas--;
+            atualizarBotaoCurtir(false);
+        }
+        contador.innerText = totalCurtidas;
+    });
+
+    function atualizarBotaoCurtir(isCurtido) {
+        if (isCurtido) {
+            iconeCoracao.className = "fas fa-heart text-red-500";
+            textoCurtir.innerText = "Loja Curtida!";
+            btnCurtir.classList.add('border-red-500', 'bg-red-950/20');
+        } else {
+            iconeCoracao.className = "far fa-heart";
+            textoCurtir.innerText = "Curtir a Loja";
+            btnCurtir.classList.remove('border-red-500', 'bg-red-950/20');
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'jampa_otakus/base.html' %}
+
+{% block title %}{{ categoria.nome }} - Jampa Otakus{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'loja:home' %}" class="text-purple-400 hover:underline text-sm"><i class="fas fa-arrow-left"></i> Voltar para o Início</a>
+</div>
+
+<h1 class="text-3xl font-bold text-yellow-400 mb-8 border-b border-gray-700 pb-3">{{ categoria.nome }}</h1>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+    {% for produto in produtos %}
+    <div class="bg-gray-800 rounded-xl overflow-hidden border border-gray-700 flex flex-col justify-between hover:border-purple-500 transition shadow-lg">
+        <div class="relative pt-[100%] bg-gray-900">
+            {% if produto.imagens.all %}
+                <img src="{{ produto.imagens.first.imagem.url }}" alt="{{ produto.nome }}" class="absolute inset-0 w-full h-full object-cover">
+            {% else %}
+                <div class="absolute inset-0 flex items-center justify-center bg-gray-700 text-gray-400">Sem Foto</div>
+            {% endif %}
+        </div>
+        <div class="p-4 flex-grow flex flex-col justify-between">
+            <div>
+                <h3 class="font-bold text-lg mb-1 line-clamp-1 text-gray-100">{{ produto.nome }}</h3>
+                <p class="text-sm text-gray-400 line-clamp-2 mb-4">{{ produto.descricao }}</p>
+            </div>
+            <div class="flex items-center justify-between mt-auto pt-2 border-t border-gray-700/50">
+                <span class="text-xl font-black text-green-400">R$ {{ produto.preco }}</span>
+                <a href="{% url 'loja:detalhe_produto' produto.pk %}" class="bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold px-3 py-2 rounded-lg transition">
+                    Ver Detalhes
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-gray-500 col-span-full text-center py-12">Nenhum produto cadastrado nesta categoria ainda.</p>
+    {% endfor %}
+</div>
+{% endblock %}

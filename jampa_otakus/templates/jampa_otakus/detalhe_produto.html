@@ -1,0 +1,85 @@
+{% extends 'jampa_otakus/base.html' %}
+
+{% block title %}{{ produto.nome }} - Jampa Otakus{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'loja:categoria_produtos' produto.categoria.slug %}" class="text-purple-400 hover:underline text-sm">
+        <i class="fas fa-arrow-left"></i> Voltar para {{ produto.categoria.nome }}
+    </a>
+</div>
+
+<div class="grid md:grid-cols-2 gap-8 bg-gray-800/30 p-6 md:p-8 rounded-2xl border border-gray-800">
+    <div>
+        <div class="bg-gray-900 rounded-xl overflow-hidden mb-4 border border-gray-700 aspect-square flex items-center justify-center">
+            {% if produto.imagens.all %}
+                <img id="imagem-principal" src="{{ produto.imagens.first.imagem.url }}" alt="{{ produto.nome }}" class="w-full h-full object-contain cursor-zoom-in" onclick="abrirZoom(this.src)">
+            {% else %}
+                <span class="text-gray-500">Sem Imagem</span>
+            {% endif %}
+        </div>
+        
+        <div class="grid grid-cols-4 gap-2">
+            {% for img in produto.imagens.all %}
+            <button onclick="mudarImagemPrincipal('{{ img.imagem.url }}')" class="border border-gray-700 rounded-md overflow-hidden aspect-square bg-gray-900 hover:border-purple-500 focus:border-purple-500 focus:outline-none">
+                <img src="{{ img.imagem.url }}" class="w-full h-full object-cover">
+            </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="flex flex-col justify-between py-2">
+        <div>
+            <span class="bg-purple-900/60 text-purple-300 text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">{{ produto.categoria.nome }}</span>
+            <h1 class="text-3xl font-extrabold text-white mt-3 mb-4">{{ produto.nome }}</h1>
+            <p class="text-2xl font-black text-green-400 mb-6">R$ {{ produto.preco }}</p>
+            <div class="border-t border-gray-700 pt-4">
+                <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-2">Descrição</h3>
+                <p class="text-gray-300 leading-relaxed whitespace-pre-line">{{ produto.descricao }}</p>
+            </div>
+        </div>
+        
+        <div class="mt-8">
+            <a href="https://wa.me/5583999999999?text=Olá,%20tenho%20interesse%20no%20produto%20{{ produto.nome }}" target="_blank" class="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-4 rounded-xl text-center shadow-lg transition flex items-center justify-center gap-3">
+                <i class="fab fa-whatsapp text-xl"></i> Perguntar Disponibilidade
+            </a>
+        </div>
+    </div>
+</div>
+
+<div id="modal-zoom" class="modal opacity-0 pointer-events-none fixed w-full h-full top-0 left-0 flex items-center justify-center z-50 transition-opacity duration-300">
+    <div class="modal-overlay absolute w-full h-full bg-black/85" onclick="fecharZoom()"></div>
+    <div class="modal-container bg-transparent p-4 max-w-4xl max-h-screen z-50 overflow-hidden relative">
+        <button onclick="fecharZoom()" class="absolute top-4 right-4 bg-gray-800 text-white hover:text-red-400 w-10 h-10 rounded-full flex items-center justify-center font-bold text-xl cursor-pointer shadow-md">&times;</button>
+        <img id="imagem-zoom" src="" class="max-w-full max-h-[85vh] object-contain rounded shadow-2xl">
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function mudarImagemPrincipal(url) {
+        document.getElementById('imagem-principal').src = url;
+    }
+
+    const modal = document.getElementById('modal-zoom');
+    
+    function abrirZoom(url) {
+        document.getElementById('imagem-zoom').src = url;
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        document.body.classList.add('modal-active');
+    }
+
+    function fecharZoom() {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        document.body.classList.remove('modal-active');
+    }
+
+    // Fecha o modal ao apertar a tecla ESC
+    document.addEventListener('keydown', function(evt) {
+        if (evt.key === 'Escape') {
+            fecharZoom();
+        }
+    });
+</script>
+{% endblock %}
